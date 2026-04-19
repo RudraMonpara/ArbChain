@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Prices — ArbChain</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* ===== PAGE HERO ===== */
+    .page-hero { padding: 70px 2rem 40px; max-width: 1200px; margin: 0 auto; }
+
+    .hero-top {
+      display: flex; justify-content: space-between;
+      align-items: flex-end; gap: 2rem; flex-wrap: wrap;
+    }
+
+    /* ===== CONTROLS ===== */
+    .controls-bar {
+      display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;
+      padding: 0 2rem 2rem; max-width: 1200px; margin: 0 auto;
+    }
+
+    #lastUpdated {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem; color: var(--text-muted); letter-spacing: 1px;
+      margin-left: auto;
+      text-align: right;
+      max-width: 320px;
+    }
+
+    .api-hint {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+      margin-top: 0.35rem;
+      opacity: 0.9;
+    }
+
+    /* ===== PRICE GRID ===== */
+    .prices-section { padding: 0 2rem 80px; max-width: 1200px; margin: 0 auto; width: 100%; }
+
+    .coins-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem;
+    }
+
+    /* ===== COIN CARD ===== */
+    .coin-card {
+      background: var(--bg-card); border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg); padding: 1.8rem;
+      transition: var(--t); position: relative; overflow: hidden;
+      animation: fadeInUp 0.5s ease both;
+    }
+
+    .coin-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--coin-color, var(--arb-blue)), transparent);
+    }
+
+    .coin-card:hover {
+      border-color: var(--border-mid);
+      box-shadow: 0 0 30px var(--arb-blue-glow), 0 20px 50px rgba(0,0,0,0.4);
+      transform: translateY(-5px);
+    }
+
+    .coin-header {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      margin-bottom: 1.5rem;
+    }
+
+    .coin-identity { display: flex; gap: 12px; align-items: center; }
+
+    .coin-icon {
+      width: 46px; height: 46px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; border: 1px solid var(--border-dim);
+      background: rgba(255,255,255,0.04);
+    }
+
+    .coin-name {
+      font-family: 'Orbitron', system-ui, sans-serif; font-weight: 700;
+      font-size: 1rem; color: var(--text-primary); letter-spacing: 1px;
+    }
+
+    .coin-symbol {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem; color: var(--text-muted);
+      letter-spacing: 2px; text-transform: uppercase; margin-top: 3px;
+    }
+
+    .coin-rank {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem; color: var(--text-muted);
+      letter-spacing: 1px; background: rgba(255,255,255,0.04);
+      padding: 4px 10px; border-radius: 20px; border: 1px solid var(--border-dim);
+    }
+
+    .coin-price {
+      font-family: 'Orbitron', system-ui, sans-serif; font-weight: 700;
+      font-size: 1.8rem; color: var(--text-primary);
+      margin-bottom: 0.5rem;
+      text-shadow: 0 0 20px rgba(18,170,255,0.15);
+    }
+
+    .coin-price .currency { font-size: 1rem; color: var(--text-muted); font-weight: 400; }
+
+    .coin-change {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.88rem;
+      font-weight: 600; padding: 6px 14px; border-radius: 20px;
+      transition: var(--t);
+    }
+
+    .change-up {
+      color: var(--neon-mint); background: var(--neon-mint-glow);
+      border: 1px solid rgba(0,255,179,0.3);
+    }
+
+    .change-down {
+      color: var(--danger); background: var(--danger-glow);
+      border: 1px solid rgba(255,51,102,0.3);
+    }
+
+    .change-neutral {
+      color: var(--text-muted); background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border-dim);
+    }
+
+    .change-arrow { font-size: 1rem; }
+
+    .coin-meta {
+      margin-top: 1.5rem; padding-top: 1.2rem;
+      border-top: 1px solid var(--border-dim);
+      display: flex; justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+    }
+
+    .meta-item { display: flex; flex-direction: column; gap: 4px; }
+    .meta-label { color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; }
+    .meta-value { color: var(--text-secondary); }
+
+    /* Trend bar */
+    .trend-bar {
+      height: 3px; border-radius: 2px;
+      margin-top: 1rem; overflow: hidden;
+      background: var(--border-dim);
+    }
+
+    .trend-fill {
+      height: 100%; border-radius: 2px;
+      transition: width 1s ease;
+    }
+
+    /* ===== SHIMMER / LOADING ===== */
+    .skeleton {
+      background: linear-gradient(90deg, var(--bg-card) 25%, rgba(18,170,255,0.06) 50%, var(--bg-card) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.8s infinite;
+      border-radius: 6px;
+    }
+
+    .skel-price { height: 40px; width: 70%; margin-bottom: 12px; }
+    .skel-change { height: 28px; width: 40%; margin-bottom: 20px; }
+    .skel-meta { height: 16px; width: 100%; }
+
+    /* ===== ERROR STATE ===== */
+    .error-banner {
+      background: var(--danger-glow); border: 1px solid rgba(255,51,102,0.3);
+      border-radius: var(--radius); padding: 1.2rem 1.5rem;
+      color: var(--danger); font-size: 0.9rem; margin-bottom: 2rem;
+      display: flex; gap: 10px; align-items: center;
+    }
+
+    /* ===== STATS STRIP ===== */
+    .stats-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+      margin: 2rem 0; background: var(--border-dim);
+      border: 1px solid var(--border-dim); border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .strip-item {
+      background: var(--bg-card); padding: 1.2rem 1.5rem; text-align: center;
+    }
+
+    .strip-val {
+      font-family: 'Orbitron', system-ui, sans-serif; font-size: 1.2rem; font-weight: 700;
+      color: var(--arb-blue); margin-bottom: 4px;
+    }
+
+    .strip-label { font-size: 0.75rem; color: var(--text-muted); letter-spacing: 2px; text-transform: uppercase; font-family: 'JetBrains Mono', monospace; }
+
+    /* ===== FEATURED CARD (BTC + ETH larger) ===== */
+    .coin-card.featured { grid-column: span 1; }
+
+    /* ===== AUTO REFRESH INDICATOR ===== */
+    .refresh-ring {
+      width: 12px; height: 12px; border-radius: 50%;
+      border: 2px solid transparent;
+      border-top-color: var(--neon-mint);
+      animation: spin 1s linear infinite;
+      display: none;
+    }
+
+    .refreshing .refresh-ring { display: block; }
+
+    @media (max-width: 900px) {
+      .coins-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 580px) {
+      .coins-grid { grid-template-columns: 1fr; }
+      .hero-top { flex-direction: column; align-items: flex-start; }
+      .stats-strip { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">
+        <div class="logo-hex">⬡</div>
+        <span class="logo-text">ARB<span>CHAIN</span></span>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html" class="nav-link">Home</a></li>
+        <li><a href="concepts.html" class="nav-link">Concepts</a></li>
+        <li><a href="prices.html" class="nav-link active">Live Prices</a></li>
+        <li><a href="simulator.html" class="nav-link">Simulator</a></li>
+      </ul>
+      <button class="nav-toggle" onclick="document.getElementById('navLinks').classList.toggle('open')">☰</button>
+    </div>
+  </nav>
+
+  <div class="page-wrapper">
+    <div class="page-hero animate">
+      <div class="hero-top">
+        <div>
+          <div class="section-badge"><span class="badge-dot"></span>Live Data · CoinGecko + CryptoCompare</div>
+          <h1 class="section-title">Crypto Price Dashboard</h1>
+          <p class="section-sub">Real-time prices for top cryptocurrencies. Uses CoinGecko first, then CryptoCompare if the primary API is slow or rate-limited. Auto-refreshes every 60 seconds.</p>
+          <p class="api-hint">Optional: set <code style="color:var(--arb-blue);">PRICE_CONFIG.coingeckoApiKey</code> in <code style="color:var(--arb-blue);">prices.html</code> for CoinGecko Pro (higher limits).</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls-bar animate delay-1">
+      <button class="btn btn-mint" id="refreshBtn" onclick="fetchPrices()">
+        <div class="refresh-ring" id="refreshRing"></div>
+        ↻ Refresh Prices
+      </button>
+      <button class="btn btn-outline btn-sm" onclick="toggleAutoRefresh()" id="autoBtn">
+        ⏱ Auto: ON
+      </button>
+      <span id="lastUpdated">Fetching data...</span>
+    </div>
+
+    <section class="prices-section">
+      <div id="errorBanner" class="error-banner" style="display:none;">
+        ⚠️ <span id="errorMsg"></span>
+      </div>
+
+      <div class="stats-strip" id="statsStrip" style="display:none;">
+        <div class="strip-item">
+          <div class="strip-val" id="stripBtc">—</div>
+          <div class="strip-label">Bitcoin (BTC)</div>
+        </div>
+        <div class="strip-item">
+          <div class="strip-val" id="stripEth">—</div>
+          <div class="strip-label">Ethereum (ETH)</div>
+        </div>
+        <div class="strip-item">
+          <div class="strip-val" id="stripTotal">5</div>
+          <div class="strip-label">Coins Tracked</div>
+        </div>
+      </div>
+
+      <div class="coins-grid" id="coinsGrid">
+        <!-- Skeleton loaders -->
+        <div class="coin-card" id="skel-1">
+          <div class="coin-header">
+            <div class="coin-identity">
+              <div class="coin-icon skeleton" style="width:46px;height:46px;font-size:0;"></div>
+              <div>
+                <div class="skeleton" style="height:18px;width:80px;margin-bottom:6px;"></div>
+                <div class="skeleton" style="height:12px;width:40px;"></div>
+              </div>
+            </div>
+          </div>
+          <div class="skeleton skel-price"></div>
+          <div class="skeleton skel-change"></div>
+          <div class="skeleton skel-meta"></div>
+        </div>
+        <div class="coin-card" id="skel-2">
+          <div class="coin-header">
+            <div class="coin-identity">
+              <div class="coin-icon skeleton" style="width:46px;height:46px;font-size:0;"></div>
+              <div>
+                <div class="skeleton" style="height:18px;width:80px;margin-bottom:6px;"></div>
+                <div class="skeleton" style="height:12px;width:40px;"></div>
+              </div>
+            </div>
+          </div>
+          <div class="skeleton skel-price"></div>
+          <div class="skeleton skel-change"></div>
+          <div class="skeleton skel-meta"></div>
+        </div>
+        <div class="coin-card" id="skel-3">
+          <div class="coin-header">
+            <div class="coin-identity">
+              <div class="coin-icon skeleton" style="width:46px;height:46px;font-size:0;"></div>
+              <div>
+                <div class="skeleton" style="height:18px;width:80px;margin-bottom:6px;"></div>
+                <div class="skeleton" style="height:12px;width:40px;"></div>
+              </div>
+            </div>
+          </div>
+          <div class="skeleton skel-price"></div>
+          <div class="skeleton skel-change"></div>
+          <div class="skeleton skel-meta"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="footer-inner">
+        <div class="footer-brand">⬡ ARBCHAIN</div>
+        <div class="footer-links">
+          <a href="index.html">Home</a>
+          <a href="concepts.html">Concepts</a>
+          <a href="prices.html">Live Prices</a>
+          <a href="simulator.html">Simulator</a>
+          <a href="https://github.com/" target="_blank">GitHub ↗</a>
+        </div>
+        <div class="footer-meta">Built by Rudra · Arbitrum Builder Pods · LamprosDAO</div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    /**
+     * Price dashboard API configuration.
+     * - CoinGecko Demo: free, no key (strict rate limits ~10–30 calls/min per IP).
+     * - CoinGecko Pro: set coingeckoApiKey to use pro-api.coingecko.com with your key.
+     *   Keys in static HTML are visible to visitors — for production, proxy through your backend.
+     */
+    const PRICE_CONFIG = {
+      coingeckoApiKey: '',
+    };
+
+    const COINS = [
+      { id: 'bitcoin',       ccSymbol: 'BTC',  name: 'Bitcoin',   symbol: 'BTC', icon: '₿',  rank: '#1', color: '#F7931A' },
+      { id: 'ethereum',      ccSymbol: 'ETH',  name: 'Ethereum',  symbol: 'ETH', icon: 'Ξ',  rank: '#2', color: '#627EEA' },
+      { id: 'solana',        ccSymbol: 'SOL',  name: 'Solana',    symbol: 'SOL', icon: '◎',  rank: '#5', color: '#9945FF' },
+      { id: 'matic-network', ccSymbol: 'MATIC', name: 'Polygon',   symbol: 'MATIC', icon: '⬡', rank: '##', color: '#8247E5' },
+      { id: 'arbitrum',      ccSymbol: 'ARB',  name: 'Arbitrum',  symbol: 'ARB', icon: '🔵', rank: '#40', color: '#12AAFF' },
+    ];
+
+    const COINGECKO_BASE_DEMO = 'https://api.coingecko.com/api/v3';
+    const COINGECKO_BASE_PRO = 'https://pro-api.coingecko.com/api/v3';
+    const CRYPTOCOMPARE_URL = 'https://min-api.cryptocompare.com/data/pricemultifull';
+
+    let autoRefresh = true;
+    let autoTimer = null;
+
+    function fmt(n) {
+      if (n >= 1000) return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (n >= 1)    return '$' + n.toFixed(4);
+      return '$' + n.toFixed(6);
+    }
+
+    function changeCls(val) {
+      if (val > 0) return 'change-up';
+      if (val < 0) return 'change-down';
+      return 'change-neutral';
+    }
+
+    function changeArrow(val) {
+      if (val > 0) return '▲';
+      if (val < 0) return '▼';
+      return '—';
+    }
+
+    function trendWidth(change) {
+      const abs = Math.min(Math.abs(change), 20);
+      return Math.round((abs / 20) * 100);
+    }
+
+    function renderCards(data) {
+      const grid = document.getElementById('coinsGrid');
+      grid.innerHTML = '';
+
+      COINS.forEach((coin, i) => {
+        const d = data[coin.id];
+        if (!d) return;
+
+        const price = d.usd;
+        const change = typeof d.usd_24h_change === 'number' ? d.usd_24h_change : 0;
+        const cls = changeCls(change);
+        const arrow = changeArrow(change);
+        const tw = trendWidth(change);
+        const tColor = change >= 0 ? 'var(--neon-mint)' : 'var(--danger)';
+
+        const card = document.createElement('div');
+        card.className = 'coin-card';
+        card.style.animationDelay = `${i * 0.08}s`;
+        card.style.setProperty('--coin-color', coin.color);
+
+        card.innerHTML = `
+          <div class="coin-header">
+            <div class="coin-identity">
+              <div class="coin-icon" style="border-color:${coin.color}33;background:${coin.color}11;color:${coin.color};font-family:'Orbitron',system-ui,sans-serif;font-weight:700;font-size:1rem;">
+                ${coin.icon}
+              </div>
+              <div>
+                <div class="coin-name">${coin.name}</div>
+                <div class="coin-symbol">${coin.symbol}</div>
+              </div>
+            </div>
+            <div class="coin-rank">${coin.rank}</div>
+          </div>
+          <div class="coin-price">
+            <span class="currency">USD </span>${fmt(price).replace('$','')}
+          </div>
+          <div>
+            <span class="coin-change ${cls}">
+              <span class="change-arrow">${arrow}</span>
+              ${Math.abs(change).toFixed(2)}% (24h)
+            </span>
+          </div>
+          <div class="trend-bar">
+            <div class="trend-fill" style="width:${tw}%;background:${tColor};"></div>
+          </div>
+          <div class="coin-meta">
+            <div class="meta-item">
+              <span class="meta-label">Price</span>
+              <span class="meta-value">${fmt(price)}</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">24h Change</span>
+              <span class="meta-value" style="color:${change >= 0 ? 'var(--neon-mint)':'var(--danger)'};">${arrow} ${change.toFixed(2)}%</span>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      // Update strip
+      if (data.bitcoin && data.ethereum) {
+        document.getElementById('statsStrip').style.display = 'grid';
+        document.getElementById('stripBtc').textContent = fmt(data.bitcoin.usd);
+        document.getElementById('stripEth').textContent = fmt(data.ethereum.usd);
+      }
+    }
+
+    /** @returns {{ source: string, data: Record<string, { usd: number, usd_24h_change: number }> }} */
+    async function fetchCoinGecko() {
+      const ids = COINS.map(c => c.id).join(',');
+      const key = (PRICE_CONFIG.coingeckoApiKey || '').trim();
+      const base = key ? COINGECKO_BASE_PRO : COINGECKO_BASE_DEMO;
+      const url = `${base}/simple/price?ids=${ids}&vs_currencies=usd&include_24hr_change=true`;
+      const headers = {};
+      if (key) headers['x-cg-pro-api-key'] = key;
+
+      const res = await fetch(url, { headers });
+      if (res.status === 429) throw new Error('CoinGecko rate limit (429)');
+      if (!res.ok) throw new Error(`CoinGecko HTTP ${res.status}`);
+
+      const data = await res.json();
+      if (!data || typeof data !== 'object' || Object.keys(data).length === 0) {
+        throw new Error('CoinGecko returned empty data');
+      }
+
+      const missing = COINS.filter(c => data[c.id] == null || data[c.id].usd == null);
+      if (missing.length === COINS.length) throw new Error('CoinGecko: no matching coins');
+
+      const source = key ? 'CoinGecko Pro' : 'CoinGecko';
+      return { source, data };
+    }
+
+    /** Normalize CryptoCompare pricemultifull to the same shape as CoinGecko simple/price. */
+    async function fetchCryptoCompare() {
+      const fsyms = COINS.map(c => c.ccSymbol).join(',');
+      const url = `${CRYPTOCOMPARE_URL}?fsyms=${fsyms}&tsyms=USD`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`CryptoCompare HTTP ${res.status}`);
+      const json = await res.json();
+      const raw = json && json.RAW;
+      if (!raw || typeof raw !== 'object') throw new Error('CryptoCompare: invalid response');
+
+      const data = {};
+      COINS.forEach((coin) => {
+        const pack = raw[coin.ccSymbol];
+        const usd = pack && pack.USD;
+        if (!usd || usd.PRICE == null) return;
+        data[coin.id] = {
+          usd: usd.PRICE,
+          usd_24h_change: typeof usd.CHANGEPCT24HOUR === 'number' ? usd.CHANGEPCT24HOUR : 0,
+        };
+      });
+
+      if (Object.keys(data).length === 0) throw new Error('CryptoCompare: no prices parsed');
+      return { source: 'CryptoCompare', data };
+    }
+
+    function buildDemoData() {
+      return {
+        bitcoin: { usd: 93450.0, usd_24h_change: 2.34 },
+        ethereum: { usd: 3215.5, usd_24h_change: -1.12 },
+        solana: { usd: 178.4, usd_24h_change: 4.55 },
+        'matic-network': { usd: 0.8921, usd_24h_change: -0.88 },
+        arbitrum: { usd: 0.9812, usd_24h_change: 1.76 },
+      };
+    }
+
+    async function fetchPrices() {
+      const btn = document.getElementById('refreshBtn');
+      const ring = document.getElementById('refreshRing');
+      const err = document.getElementById('errorBanner');
+      const errMsg = document.getElementById('errorMsg');
+      const lastUpd = document.getElementById('lastUpdated');
+
+      btn.disabled = true;
+      ring.style.display = 'block';
+      err.style.display = 'none';
+
+      const errors = [];
+
+      try {
+        let { source, data } = await fetchCoinGecko();
+        const missingAfterCg = COINS.filter((c) => !data[c.id] || data[c.id].usd == null);
+        if (missingAfterCg.length > 0) {
+          try {
+            const cc = await fetchCryptoCompare();
+            let filledFromCc = false;
+            COINS.forEach((c) => {
+              if ((!data[c.id] || data[c.id].usd == null) && cc.data[c.id]) {
+                data[c.id] = cc.data[c.id];
+                filledFromCc = true;
+              }
+            });
+            if (filledFromCc) source = `${source} + CryptoCompare`;
+          } catch (e2) {
+            errors.push(e2.message || String(e2));
+          }
+        }
+
+        if (COINS.some((c) => !data[c.id] || data[c.id].usd == null)) {
+          throw new Error(errors.length ? errors.join(' · ') : 'Incomplete price data');
+        }
+
+        renderCards(data);
+        const now = new Date();
+        lastUpd.textContent = `Updated ${now.toLocaleTimeString()} · ${source}`;
+      } catch (e1) {
+        errors.push(e1.message || String(e1));
+        try {
+          const { source, data } = await fetchCryptoCompare();
+          renderCards(data);
+          err.style.display = 'none';
+          const now = new Date();
+          lastUpd.textContent = `Updated ${now.toLocaleTimeString()} · ${source} (fallback)`;
+        } catch (e2) {
+          errors.push(e2.message || String(e2));
+          errMsg.textContent = `All APIs failed: ${errors.join(' → ')}. Showing static demo numbers.`;
+          err.style.display = 'flex';
+          renderCards(buildDemoData());
+          lastUpd.textContent = 'Demo data · APIs unavailable';
+        }
+      } finally {
+        btn.disabled = false;
+        ring.style.display = 'none';
+      }
+    }
+
+    function toggleAutoRefresh() {
+      autoRefresh = !autoRefresh;
+      document.getElementById('autoBtn').textContent = `⏱ Auto: ${autoRefresh ? 'ON' : 'OFF'}`;
+      if (autoRefresh) startAutoRefresh();
+      else clearInterval(autoTimer);
+    }
+
+    function startAutoRefresh() {
+      clearInterval(autoTimer);
+      autoTimer = setInterval(fetchPrices, 60000);
+    }
+
+    // Init
+    fetchPrices();
+    startAutoRefresh();
+  </script>
+</body>
+</html>

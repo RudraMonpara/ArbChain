@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Concepts — ArbChain</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* ===== PAGE HERO ===== */
+    .page-hero {
+      padding: 80px 2rem 60px;
+      max-width: 1200px; margin: 0 auto;
+      text-align: center;
+    }
+
+    /* ===== CONCEPT CARD ===== */
+    .concept-section { padding: 20px 2rem 80px; max-width: 1200px; margin: 0 auto; width: 100%; }
+
+    .concept-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      margin-bottom: 2rem;
+      overflow: hidden;
+      transition: var(--t);
+      position: relative;
+    }
+
+    .concept-card:hover {
+      border-color: var(--border-mid);
+      box-shadow: 0 0 40px var(--arb-blue-glow), 0 20px 60px rgba(0,0,0,0.4);
+    }
+
+    .concept-card::before {
+      content: ''; position: absolute;
+      top: 0; left: 0; right: 0; height: 3px;
+    }
+
+    .concept-card.blue::before { background: linear-gradient(90deg, var(--arb-blue), var(--neon-purple)); }
+    .concept-card.mint::before { background: linear-gradient(90deg, var(--neon-mint), var(--arb-blue)); }
+    .concept-card.purple::before { background: linear-gradient(90deg, var(--neon-purple), var(--danger)); }
+    .concept-card.gold::before { background: linear-gradient(90deg, var(--warning), var(--neon-mint)); }
+
+    .concept-header {
+      display: flex; align-items: center; gap: 1rem;
+      padding: 1.5rem 2rem; border-bottom: 1px solid var(--border-dim);
+    }
+
+    .concept-emoji { font-size: 2rem; }
+
+    .concept-title {
+      font-family: 'Orbitron', system-ui, sans-serif; font-weight: 700;
+      font-size: 1.15rem; color: var(--text-primary); letter-spacing: 1px;
+    }
+
+    .concept-subtitle { font-size: 0.9rem; color: var(--text-muted); margin-top: 3px; font-weight: 500; }
+
+    .concept-body {
+      display: grid; grid-template-columns: 1fr auto 1fr;
+      gap: 0;
+    }
+
+    .concept-side {
+      padding: 2rem;
+    }
+
+    .concept-side:first-child { border-right: 1px solid var(--border-dim); }
+
+    .side-label {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.72rem; letter-spacing: 3px; text-transform: uppercase;
+      padding: 5px 14px; border-radius: 20px;
+      margin-bottom: 1.5rem;
+    }
+
+    .label-old { background: rgba(184, 201, 220, 0.1); color: var(--text-secondary); border: 1px solid rgba(184,201,220,0.22); }
+    .label-new { background: var(--arb-blue-glow); color: var(--arb-blue); border: 1px solid var(--border-mid); }
+    .label-btc { background: rgba(255,184,48,0.12); color: var(--warning); border: 1px solid rgba(255,184,48,0.3); }
+    .label-eth { background: var(--neon-purple-glow); color: var(--neon-purple); border: 1px solid rgba(155,107,255,0.3); }
+    .label-pub { background: var(--neon-mint-glow); color: var(--neon-mint); border: 1px solid rgba(0,255,179,0.3); }
+    .label-priv { background: var(--danger-glow); color: var(--danger); border: 1px solid rgba(255,51,102,0.3); }
+    .label-chain { background: var(--arb-blue-glow); color: var(--arb-blue); border: 1px solid var(--border-mid); }
+    .label-trad { background: rgba(184, 201, 220, 0.1); color: var(--text-secondary); border: 1px solid rgba(184,201,220,0.22); }
+
+    .side-name {
+      font-family: 'Orbitron', system-ui, sans-serif; font-weight: 700;
+      font-size: 1.3rem; margin-bottom: 0.3rem;
+    }
+
+    .side-tagline { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem; font-style: italic; font-weight: 500; }
+
+    .point-list { list-style: none; display: flex; flex-direction: column; gap: 0.75rem; }
+
+    .point-item {
+      display: flex; gap: 10px; align-items: flex-start;
+      font-size: 0.98rem; color: var(--text-secondary); font-weight: 500; line-height: 1.68;
+    }
+
+    .point-dot {
+      flex-shrink: 0; width: 6px; height: 6px; border-radius: 50%;
+      margin-top: 7px;
+    }
+
+    .dot-old { background: var(--text-muted); }
+    .dot-new { background: var(--arb-blue); box-shadow: 0 0 6px var(--arb-blue); }
+    .dot-btc { background: var(--warning); box-shadow: 0 0 6px var(--warning); }
+    .dot-eth { background: var(--neon-purple); box-shadow: 0 0 6px var(--neon-purple); }
+    .dot-pub { background: var(--neon-mint); box-shadow: 0 0 6px var(--neon-mint); }
+    .dot-priv { background: var(--danger); box-shadow: 0 0 6px var(--danger); }
+    .dot-chain { background: var(--arb-blue); box-shadow: 0 0 6px var(--arb-blue); }
+    .dot-trad { background: var(--text-muted); }
+
+    .concept-vs {
+      display: flex; align-items: center; justify-content: center;
+      padding: 2rem 1rem;
+      font-family: 'Orbitron', system-ui, sans-serif;
+      font-weight: 900; font-size: 0.9rem;
+      color: var(--text-muted);
+      letter-spacing: 2px;
+      writing-mode: vertical-rl;
+      border-left: 1px solid var(--border-dim);
+      border-right: 1px solid var(--border-dim);
+      background: rgba(18,170,255,0.02);
+    }
+
+    /* ===== KEY INSIGHT BOX ===== */
+    .insight-box {
+      background: var(--arb-blue-glow);
+      border: 1px solid var(--border-mid);
+      border-radius: var(--radius);
+      padding: 1rem 1.5rem;
+      margin-top: 1.5rem;
+      display: flex; gap: 12px; align-items: flex-start;
+      font-size: 0.9rem; color: var(--text-secondary);
+    }
+
+    .insight-icon { font-size: 1.1rem; flex-shrink: 0; }
+    .insight-text strong { color: var(--arb-blue); }
+
+    /* Summary bar */
+    .summary-bar {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+      margin-top: 4rem;
+      background: var(--border-dim);
+      border: 1px solid var(--border-dim); border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .summary-item {
+      background: var(--bg-card); padding: 1.5rem;
+      text-align: center; transition: var(--t);
+    }
+
+    .summary-item:hover { background: var(--bg-card2); }
+
+    .summary-emoji { font-size: 1.8rem; margin-bottom: 0.5rem; }
+    .summary-concept {
+      font-family: 'Orbitron', system-ui, sans-serif; font-size: 0.75rem;
+      letter-spacing: 2px; text-transform: uppercase; color: var(--arb-blue);
+      margin-bottom: 0.3rem;
+    }
+    .summary-desc { font-size: 0.85rem; color: var(--text-muted); font-weight: 500; }
+
+    @media (max-width: 700px) {
+      .concept-body { grid-template-columns: 1fr; }
+      .concept-side:first-child { border-right: none; border-bottom: 1px solid var(--border-dim); }
+      .concept-vs { writing-mode: horizontal-tb; padding: 1rem 2rem; border: none; border-top: 1px solid var(--border-dim); border-bottom: 1px solid var(--border-dim); }
+      .summary-bar { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">
+        <div class="logo-hex">⬡</div>
+        <span class="logo-text">ARB<span>CHAIN</span></span>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html" class="nav-link">Home</a></li>
+        <li><a href="concepts.html" class="nav-link active">Concepts</a></li>
+        <li><a href="prices.html" class="nav-link">Live Prices</a></li>
+        <li><a href="simulator.html" class="nav-link">Simulator</a></li>
+      </ul>
+      <button class="nav-toggle" onclick="document.getElementById('navLinks').classList.toggle('open')">☰</button>
+    </div>
+  </nav>
+
+  <div class="page-wrapper">
+    <div class="page-hero animate">
+      <div class="section-badge"><span class="badge-dot"></span>Web3 Fundamentals</div>
+      <h1 class="section-title">Core Concepts Decoded</h1>
+      <p class="section-sub" style="margin:0 auto;text-align:center;">
+        Four essential comparisons every Web3 developer must understand. No jargon — just clear, 
+        visual explanations built to actually stick.
+      </p>
+    </div>
+
+    <section class="concept-section">
+
+      <!-- CARD 1: Web2 vs Web3 -->
+      <div class="concept-card blue animate delay-1">
+        <div class="concept-header">
+          <span class="concept-emoji">🌐</span>
+          <div>
+            <div class="concept-title">Web2 vs Web3</div>
+            <div class="concept-subtitle">The paradigm shift in how the internet works</div>
+          </div>
+        </div>
+        <div class="concept-body">
+          <div class="concept-side">
+            <span class="side-label label-old">Web 2.0</span>
+            <div class="side-name" style="color:var(--text-secondary);">Centralized Web</div>
+            <div class="side-tagline">"The platform owns your data"</div>
+            <ul class="point-list">
+              <li class="point-item"><span class="point-dot dot-old"></span>Data stored on centralized servers owned by companies like Google, Meta, Amazon</li>
+              <li class="point-item"><span class="point-dot dot-old"></span>Corporations are custodians of user accounts — they can ban, censor, or delete you</li>
+              <li class="point-item"><span class="point-dot dot-old"></span>Business logic runs on private servers that users must blindly trust</li>
+              <li class="point-item"><span class="point-dot dot-old"></span>Revenue extracted through advertising and data monetization</li>
+              <li class="point-item"><span class="point-dot dot-old"></span>Permission required to build on top of platforms (APIs can be revoked)</li>
+              <li class="point-item"><span class="point-dot dot-old"></span>Identity tied to email/username — easily lost or stolen</li>
+            </ul>
+          </div>
+          <div class="concept-vs">VS</div>
+          <div class="concept-side">
+            <span class="side-label label-new">Web 3.0</span>
+            <div class="side-name" style="color:var(--arb-blue);">Decentralized Web</div>
+            <div class="side-tagline">"You own your data and identity"</div>
+            <ul class="point-list">
+              <li class="point-item"><span class="point-dot dot-new"></span>Data lives on a decentralized blockchain — no single party can control or delete it</li>
+              <li class="point-item"><span class="point-dot dot-new"></span>Your wallet = your identity. No one can ban your address or freeze funds</li>
+              <li class="point-item"><span class="point-dot dot-new"></span>Smart contracts are open-source and execute on-chain — fully transparent</li>
+              <li class="point-item"><span class="point-dot dot-new"></span>Tokenomics align users with the network — you earn, not the middleman</li>
+              <li class="point-item"><span class="point-dot dot-new"></span>Permissionless by design — anyone can build on public protocols</li>
+              <li class="point-item"><span class="point-dot dot-new"></span>Wallet address is your universal login across all dApps</li>
+            </ul>
+            <div class="insight-box">
+              <span class="insight-icon">💡</span>
+              <div class="insight-text">The shift from Web2 to Web3 is like going from renting a home to owning one. <strong>Sovereignty over your digital life.</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 2: Ethereum vs Bitcoin -->
+      <div class="concept-card mint animate delay-2">
+        <div class="concept-header">
+          <span class="concept-emoji">⚡</span>
+          <div>
+            <div class="concept-title">Ethereum vs Bitcoin</div>
+            <div class="concept-subtitle">The two pillars of crypto — very different purposes</div>
+          </div>
+        </div>
+        <div class="concept-body">
+          <div class="concept-side">
+            <span class="side-label label-btc">₿ Bitcoin</span>
+            <div class="side-name" style="color:var(--warning);">Digital Gold</div>
+            <div class="side-tagline">"Peer-to-peer electronic cash"</div>
+            <ul class="point-list">
+              <li class="point-item"><span class="point-dot dot-btc"></span>Created in 2009 by pseudonymous Satoshi Nakamoto — the original cryptocurrency</li>
+              <li class="point-item"><span class="point-dot dot-btc"></span>Primary purpose: store of value and censorship-resistant payments</li>
+              <li class="point-item"><span class="point-dot dot-btc"></span>Hard-capped supply of 21 million BTC — digital scarcity by design</li>
+              <li class="point-item"><span class="point-dot dot-btc"></span>Simple scripting language — intentionally not Turing-complete for security</li>
+              <li class="point-item"><span class="point-dot dot-btc"></span>~7 TPS; 10-minute block time; Proof of Work consensus</li>
+              <li class="point-item"><span class="point-dot dot-btc"></span>Most battle-tested, most secure, most widely held</li>
+            </ul>
+          </div>
+          <div class="concept-vs">VS</div>
+          <div class="concept-side">
+            <span class="side-label label-eth">Ξ Ethereum</span>
+            <div class="side-name" style="color:var(--neon-purple);">Programmable World Computer</div>
+            <div class="side-tagline">"A global decentralized computer"</div>
+            <ul class="point-list">
+              <li class="point-item"><span class="point-dot dot-eth"></span>Launched in 2015 by Vitalik Buterin — introduced smart contracts to blockchain</li>
+              <li class="point-item"><span class="point-dot dot-eth"></span>Primary purpose: programmable money, DeFi, NFTs, DAOs, dApps</li>
+              <li class="point-item"><span class="point-dot dot-eth"></span>No hard cap; issuance managed by EIP-1559 burning mechanism</li>
+              <li class="point-item"><span class="point-dot dot-eth"></span>Turing-complete EVM — any logic expressible as code can run on-chain</li>
+              <li class="point-item"><span class="point-dot dot-eth"></span>~15 TPS on L1; Proof of Stake since The Merge (Sep 2022)</li>
+              <li class="point-item"><span class="point-dot dot-eth"></span>Foundation of DeFi ecosystem; Arbitrum, Optimism, Polygon built on it</li>
+            </ul>
+            <div class="insight-box" style="background:var(--neon-purple-glow);border-color:rgba(155,107,255,0.3);">
+              <span class="insight-icon">💡</span>
+              <div class="insight-text">Bitcoin is a savings account. Ethereum is a <strong>bank, exchange, and app store combined</strong> — all without a bank.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 3: Public Key vs Private Key -->
+      <div class="concept-card purple animate delay-3">
+        <div class="concept-header">
+          <span class="concept-emoji">🔐</span>
+          <div>
+            <div class="concept-title">Public Key vs Private Key</div>
+            <div class="concept-subtitle">The cryptographic foundation of wallet ownership</div>
+          </div>
+        </div>
+        <div class="concept-body">
+          <div class="concept-side">
+            <span class="side-label label-pub">Public Key</span>
+            <div class="side-name" style="color:var(--neon-mint);">Your Address</div>
+            <div class="side-tagline">"Share freely — like your email address"</div>
+            <ul class="point-list">
+              <li class="point-item"><span class="point-dot dot-pub"></span>Derived mathematically from your private key using elliptic curve cryptography</li>
+              <li class="point-item"><span class="point-dot dot-pub"></span>Hashed to produce your wallet address (0x…) — safe to share publicly</li>
+              <li class="point-item"><span class="point-dot dot-pub"></span>Anyone can send funds to your public address</li>
+              <li class="point-item"><span class="point-dot dot-pub"></span>Used to verify that a transaction was signed by the corresponding private key</li>
+              <li class="point-item"><span class="point-dot dot-pub"></span>One-way derivation: public key reveals nothing about the private key</li>
+            </ul>
+          </div>
+          <div class="concept-vs">VS</div>
+          <div class="concept-side">
+            <span class="side-label label-priv">Private Key</span>
+            <div class="side-name" style="color:var(--danger);">Your Password + Signature</div>
+            <div class="side-tagline">"Never share — like your bank PIN + signature"</div>
+            <ul class="point-list">
+              <li class="point-item"><span class="point-dot dot-priv"></span>A 256-bit random number — the cryptographic secret that proves ownership</li>
+              <li class="point-item"><span class="point-dot dot-priv"></span>Used to sign every transaction you send — proves it came from you</li>
+              <li class="point-item"><span class="point-dot dot-priv"></span>Whoever holds the private key controls the wallet — no recovery if lost</li>
+              <li class="point-item"><span class="point-dot dot-priv"></span>Stored in wallets like MetaMask or as a mnemonic seed phrase (12–24 words)</li>
+              <li class="point-item"><span class="point-dot dot-priv"></span>"Not your keys, not your coins" — custodial exchanges hold keys for you</li>
+            </ul>
+            <div class="insight-box" style="background:var(--danger-glow);border-color:rgba(255,51,102,0.3);">
+              <span class="insight-icon">⚠️</span>
+              <div class="insight-text">Losing your private key = losing your funds <strong>forever.</strong> There is no "Forgot Password" on a blockchain. Guard it like cash.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 4: Blockchain vs Traditional Database -->
+      <div class="concept-card gold animate delay-4">
+        <div class="concept-header">
+          <span class="concept-emoji">🗄️</span>
+          <div>
+            <div class="concept-title">Blockchain vs Traditional Database</div>
+            <div class="concept-subtitle">When to use a blockchain — and when not to</div>
+          </div>
+        </div>
+        <div class="concept-body">
+          <div class="concept-side">
+            <span class="side-label label-trad">Traditional DB</span>
+            <div class="side-name" style="color:var(--text-secondary);">SQL / NoSQL</div>
+            <div class="side-tagline">"Fast, flexible, trusted administrator"</div>
+            <ul class="point-list">
+              <li class="point-item"><span class="point-dot dot-trad"></span>Controlled by a central authority — admin can edit or delete any record</li>
+              <li class="point-item"><span class="point-dot dot-trad"></span>Extremely fast reads/writes — optimized for performance (millions TPS)</li>
+              <li class="point-item"><span class="point-dot dot-trad"></span>Data is mutable — records can be updated, corrected, or removed easily</li>
+              <li class="point-item"><span class="point-dot dot-trad"></span>Trust is placed in the organization running the database</li>
+              <li class="point-item"><span class="point-dot dot-trad"></span>Best for: web apps, internal systems, user data, anything requiring speed</li>
+            </ul>
+          </div>
+          <div class="concept-vs">VS</div>
+          <div class="concept-side">
+            <span class="side-label label-chain">Blockchain</span>
+            <div class="side-name" style="color:var(--arb-blue);">Distributed Ledger</div>
+            <div class="side-tagline">"Append-only, trustless, immutable"</div>
+            <ul class="point-list">
+              <li class="point-item"><span class="point-dot dot-chain"></span>Decentralized across thousands of nodes — no single point of control or failure</li>
+              <li class="point-item"><span class="point-dot dot-chain"></span>Slower by design — consensus among nodes required before writing data</li>
+              <li class="point-item"><span class="point-dot dot-chain"></span>Immutable: once recorded, data cannot be altered — only appended</li>
+              <li class="point-item"><span class="point-dot dot-chain"></span>Trustless — cryptographic proofs replace the need to trust any party</li>
+              <li class="point-item"><span class="point-dot dot-chain"></span>Best for: financial transactions, ownership records, smart contracts, audits</li>
+            </ul>
+            <div class="insight-box" style="background:var(--warning-glow);border-color:rgba(255,184,48,0.3);">
+              <span class="insight-icon">💡</span>
+              <div class="insight-text">Blockchain is not always better. Use it when <strong>trust, immutability, and decentralization</strong> matter more than speed.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary -->
+      <div class="summary-bar animate">
+        <div class="summary-item">
+          <div class="summary-emoji">🌐</div>
+          <div class="summary-concept">Web2 vs Web3</div>
+          <div class="summary-desc">Ownership & control</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-emoji">⚡</div>
+          <div class="summary-concept">ETH vs BTC</div>
+          <div class="summary-desc">Value vs programmability</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-emoji">🔐</div>
+          <div class="summary-concept">Pub vs Priv Key</div>
+          <div class="summary-desc">Address vs ownership proof</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-emoji">🗄️</div>
+          <div class="summary-concept">Chain vs DB</div>
+          <div class="summary-desc">Trust vs speed trade-off</div>
+        </div>
+      </div>
+
+    </section>
+
+    <footer>
+      <div class="footer-inner">
+        <div class="footer-brand">⬡ ARBCHAIN</div>
+        <div class="footer-links">
+          <a href="index.html">Home</a>
+          <a href="concepts.html">Concepts</a>
+          <a href="prices.html">Live Prices</a>
+          <a href="simulator.html">Simulator</a>
+          <a href="https://github.com/" target="_blank">GitHub ↗</a>
+        </div>
+        <div class="footer-meta">Built by Rudra · Arbitrum Builder Pods · LamprosDAO</div>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ArbChain — Arbitrum Layer 2 Explorer</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* ===== HERO ===== */
+    .hero {
+      position: relative; min-height: calc(100vh - 72px);
+      display: flex; align-items: center;
+      overflow: hidden; padding: 2rem;
+    }
+
+    .hero-glow-1 {
+      position: absolute; top: 10%; right: -10%;
+      width: 600px; height: 600px;
+      background: radial-gradient(ellipse, rgba(40,184,255,0.2) 0%, transparent 65%);
+      pointer-events: none; z-index: 0;
+      animation: heroGlowFloat 14s ease-in-out infinite;
+    }
+
+    .hero-glow-2 {
+      position: absolute; bottom: -10%; left: -5%;
+      width: 500px; height: 500px;
+      background: radial-gradient(ellipse, rgba(184,148,255,0.14) 0%, transparent 65%);
+      pointer-events: none; z-index: 0;
+      animation: heroGlowFloat 18s ease-in-out infinite reverse;
+    }
+
+    @keyframes heroGlowFloat {
+      0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.85; }
+      50% { transform: translate(-12px, 18px) scale(1.06); opacity: 1; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-glow-1, .hero-glow-2 { animation: none; }
+    }
+
+    .hero-content {
+      position: relative; z-index: 1;
+      max-width: 1200px; margin: 0 auto; width: 100%;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.72rem; letter-spacing: 4px; text-transform: uppercase;
+      color: var(--neon-mint); background: var(--neon-mint-glow);
+      border: 1px solid rgba(0,255,179,0.3);
+      padding: 6px 16px; border-radius: 20px; margin-bottom: 1.5rem;
+      animation: fadeInUp 0.6s ease both;
+    }
+
+    .live-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--neon-mint);
+      box-shadow: 0 0 8px var(--neon-mint);
+      animation: blink 1.2s infinite;
+    }
+
+    .hero-headline {
+      font-family: 'Orbitron', system-ui, sans-serif;
+      font-weight: 900;
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      line-height: 1.1; margin-bottom: 1rem;
+      animation: fadeInUp 0.7s 0.1s ease both;
+    }
+
+    .hero-headline .line1 {
+      display: block;
+      background: linear-gradient(135deg, #ffffff 0%, var(--arb-blue) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+
+    .hero-headline .line2 {
+      display: block;
+      background: linear-gradient(135deg, var(--arb-blue) 0%, var(--neon-purple) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+
+    .hero-description {
+      font-size: 1.12rem; color: var(--text-secondary);
+      font-weight: 500;
+      line-height: 1.78; max-width: 520px; margin-bottom: 2.5rem;
+      animation: fadeInUp 0.7s 0.2s ease both;
+    }
+
+    .hero-actions {
+      display: flex; gap: 1rem; flex-wrap: wrap;
+      animation: fadeInUp 0.7s 0.3s ease both;
+    }
+
+    /* Stats bar */
+    .hero-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 1px; margin-top: 3rem;
+      background: var(--border-dim);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius);
+      overflow: hidden;
+      animation: fadeInUp 0.7s 0.4s ease both;
+    }
+
+    .stat-item {
+      background: var(--bg-card); padding: 1.2rem 1.5rem;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-family: 'Orbitron', system-ui, sans-serif;
+      font-size: 1.6rem; font-weight: 700;
+      color: var(--arb-blue);
+      text-shadow: 0 0 20px var(--arb-blue);
+    }
+
+    .stat-label {
+      font-size: 0.78rem; color: var(--text-muted);
+      letter-spacing: 1.5px; text-transform: uppercase;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      margin-top: 4px;
+    }
+
+    /* Hero visual — network diagram */
+    .hero-visual {
+      display: flex; justify-content: center; align-items: center;
+      animation: fadeIn 1s 0.5s ease both;
+    }
+
+    .network-diagram {
+      width: 380px; height: 380px;
+      position: relative;
+    }
+
+    .nd-core {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 100px; height: 100px;
+      background: linear-gradient(135deg, rgba(18,170,255,0.3), rgba(155,107,255,0.3));
+      border: 2px solid var(--arb-blue);
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Orbitron', system-ui, sans-serif; font-size: 0.65rem;
+      font-weight: 700; color: var(--arb-blue);
+      letter-spacing: 1px; text-align: center;
+      animation: float 4s ease-in-out infinite;
+      box-shadow: 0 0 30px rgba(18,170,255,0.4);
+      z-index: 2;
+    }
+
+    .nd-ring {
+      position: absolute; top: 50%; left: 50%;
+      border-radius: 50%;
+      border: 1px solid var(--border-dim);
+      transform: translate(-50%, -50%);
+      animation: ringPulse 4s ease-in-out infinite;
+    }
+
+    .nd-ring-1 { width: 160px; height: 160px; animation-delay: 0s; }
+    .nd-ring-2 { width: 250px; height: 250px; animation-delay: 0.6s; }
+    .nd-ring-3 { width: 350px; height: 350px; animation-delay: 1.2s; border-color: rgba(18,170,255,0.06); }
+
+    @keyframes ringPulse {
+      0%, 100% { border-color: rgba(18,170,255,0.15); }
+      50% { border-color: rgba(18,170,255,0.35); box-shadow: 0 0 20px rgba(18,170,255,0.1); }
+    }
+
+    .nd-node {
+      position: absolute;
+      width: 44px; height: 44px;
+      background: var(--bg-card2);
+      border: 1px solid var(--border-mid);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+      box-shadow: 0 0 15px var(--arb-blue-glow);
+      transition: var(--t);
+    }
+
+    .nd-node:nth-child(1) { top: 10%; left: 42%; animation: float 3.5s ease-in-out infinite; }
+    .nd-node:nth-child(2) { top: 38%; right: 5%; animation: float 4s 0.5s ease-in-out infinite; }
+    .nd-node:nth-child(3) { bottom: 10%; left: 42%; animation: float 3.8s 1s ease-in-out infinite; }
+    .nd-node:nth-child(4) { top: 38%; left: 5%; animation: float 4.2s 0.8s ease-in-out infinite; }
+    .nd-node:nth-child(5) { top: 15%; right: 15%; animation: float 3.6s 0.3s ease-in-out infinite; }
+    .nd-node:nth-child(6) { bottom: 15%; right: 15%; animation: float 4.1s 1.5s ease-in-out infinite; }
+
+    /* ===== PROBLEM SECTION ===== */
+    .problem-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center;
+      margin-top: 3rem;
+    }
+
+    .problem-visual {
+      display: flex; gap: 1rem; align-items: center;
+    }
+
+    .eth-tower {
+      flex: 1; display: flex; flex-direction: column; gap: 0.5rem;
+    }
+
+    .tower-block {
+      padding: 10px 16px; border-radius: 8px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.78rem; letter-spacing: 1px;
+      text-align: center; font-weight: 400;
+    }
+
+    .tower-block.busy {
+      background: rgba(255,51,102,0.1); border: 1px solid rgba(255,51,102,0.3);
+      color: var(--danger);
+    }
+
+    .tower-block.ok {
+      background: var(--arb-blue-glow); border: 1px solid var(--border-mid);
+      color: var(--arb-blue);
+    }
+
+    .arrow-right {
+      font-size: 1.5rem; color: var(--arb-blue);
+      text-shadow: 0 0 10px var(--arb-blue);
+    }
+
+    .l2-tower { flex: 1; display: flex; flex-direction: column; gap: 0.5rem; }
+
+    .problem-points { list-style: none; display: flex; flex-direction: column; gap: 1rem; }
+    .problem-point {
+      display: flex; gap: 1rem; align-items: flex-start;
+      padding: 1.2rem 1.5rem; border-radius: var(--radius);
+      background: var(--bg-card); border: 1px solid var(--border-dim);
+      transition: var(--t);
+    }
+    .problem-point:hover { border-color: var(--border-mid); transform: translateX(6px); }
+    .pp-icon {
+      font-size: 1.5rem; flex-shrink: 0; margin-top: 2px;
+    }
+    .pp-title { font-family: 'DM Sans', system-ui, sans-serif; font-weight: 700; font-size: 1.08rem; color: var(--text-primary); margin-bottom: 4px; }
+    .pp-text { font-size: 0.95rem; color: var(--text-secondary); font-weight: 500; line-height: 1.72; }
+
+    /* ===== WHAT IS ARBITRUM ===== */
+    .arb-explain {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 3rem;
+    }
+
+    .arb-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      transition: var(--t);
+    }
+
+    .arb-card:hover {
+      border-color: var(--border-mid);
+      box-shadow: 0 0 25px var(--arb-blue-glow);
+      transform: translateY(-4px);
+    }
+
+    .arb-card-icon {
+      width: 50px; height: 50px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; margin-bottom: 1.2rem;
+    }
+
+    .icon-blue { background: var(--arb-blue-glow); border: 1px solid var(--border-mid); }
+    .icon-mint { background: var(--neon-mint-glow); border: 1px solid rgba(0,255,179,0.3); }
+    .icon-purple { background: var(--neon-purple-glow); border: 1px solid rgba(155,107,255,0.3); }
+    .icon-warning { background: var(--warning-glow); border: 1px solid rgba(255,184,48,0.3); }
+
+    .arb-card-title {
+      font-family: 'Orbitron', system-ui, sans-serif; font-weight: 700;
+      font-size: 1.05rem; color: var(--text-primary);
+      margin-bottom: 0.75rem; letter-spacing: 1px;
+    }
+
+    .arb-card-text { font-size: 0.98rem; color: var(--text-secondary); font-weight: 500; line-height: 1.75; }
+
+    /* ===== REAL WORLD BENEFIT ===== */
+    .benefit-showcase {
+      margin-top: 3rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: 3rem;
+      position: relative; overflow: hidden;
+    }
+
+    .benefit-showcase::before {
+      content: ''; position: absolute;
+      top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--arb-blue), var(--neon-mint), var(--neon-purple));
+    }
+
+    .benefit-showcase:hover {
+      border-color: var(--border-mid);
+      box-shadow: 0 0 40px var(--arb-blue-glow);
+    }
+
+    .benefit-top {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 2rem; flex-wrap: wrap; margin-bottom: 2rem;
+    }
+
+    .comparison-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'DM Sans', system-ui, sans-serif;
+      font-size: 0.95rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .comparison-table th {
+      padding: 12px 16px; text-align: left;
+      font-family: 'DM Sans', system-ui, sans-serif; font-weight: 700;
+      font-size: 0.82rem; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-dim);
+    }
+
+    .comparison-table td {
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .comparison-table td:first-child { color: var(--text-primary); font-weight: 600; }
+    .comparison-table .val-red { color: var(--danger); }
+    .comparison-table .val-green { color: var(--neon-mint); }
+    .comparison-table tr:last-child td { border-bottom: none; }
+    .comparison-table tr:hover td { background: rgba(18,170,255,0.03); }
+
+    /* ===== FEATURES ===== */
+    .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 3rem; }
+
+    .feature-card {
+      background: var(--bg-card); border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg); padding: 2rem;
+      transition: var(--t); position: relative; overflow: hidden;
+    }
+
+    .feature-card::after {
+      content: ''; position: absolute;
+      bottom: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, transparent, var(--arb-blue), transparent);
+      opacity: 0; transition: var(--t);
+    }
+
+    .feature-card:hover {
+      border-color: var(--border-mid);
+      box-shadow: 0 0 30px var(--arb-blue-glow), 0 20px 50px rgba(0,0,0,0.4);
+      transform: translateY(-6px);
+    }
+
+    .feature-card:hover::after { opacity: 1; }
+
+    .feature-icon {
+      font-size: 2.2rem; margin-bottom: 1.2rem;
+      display: block;
+    }
+
+    .feature-title {
+      font-family: 'Orbitron', system-ui, sans-serif; font-weight: 700;
+      font-size: 1rem; color: var(--text-primary);
+      margin-bottom: 0.75rem; letter-spacing: 1px;
+    }
+
+    .feature-text { font-size: 0.98rem; color: var(--text-secondary); font-weight: 500; line-height: 1.75; }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 900px) {
+      .hero-content { grid-template-columns: 1fr; gap: 3rem; }
+      .hero-visual { display: none; }
+      .problem-grid { grid-template-columns: 1fr; }
+      .arb-explain { grid-template-columns: 1fr; }
+      .features-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .hero-stats { grid-template-columns: 1fr; }
+      .features-grid { grid-template-columns: 1fr; }
+      .benefit-showcase { padding: 2rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ===== NAVIGATION ===== -->
+  <nav class="nav">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">
+        <div class="logo-hex">⬡</div>
+        <span class="logo-text">ARB<span>CHAIN</span></span>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html" class="nav-link active">Home</a></li>
+        <li><a href="concepts.html" class="nav-link">Concepts</a></li>
+        <li><a href="prices.html" class="nav-link">Live Prices</a></li>
+        <li><a href="simulator.html" class="nav-link">Simulator</a></li>
+      </ul>
+      <button class="nav-toggle" id="navToggle" onclick="document.getElementById('navLinks').classList.toggle('open')">☰</button>
+    </div>
+  </nav>
+
+  <div class="page-wrapper">
+
+    <!-- ===== HERO ===== -->
+    <section class="hero">
+      <div class="hero-glow-1"></div>
+      <div class="hero-glow-2"></div>
+      <div class="hero-content">
+        <div class="hero-left">
+          <div class="hero-eyebrow">
+            <span class="live-dot"></span>
+            Arbitrum Layer 2 • Built on Ethereum
+          </div>
+          <h1 class="hero-headline">
+            <span class="line1">Scale Beyond</span>
+            <span class="line2">Limits</span>
+          </h1>
+          <p class="hero-description">
+            Discover Arbitrum — Ethereum's most powerful Layer 2 solution. Faster transactions, 
+            near-zero fees, and full EVM compatibility. The future of decentralized scaling is here.
+          </p>
+          <div class="hero-actions">
+            <a href="concepts.html" class="btn btn-primary btn-lg">Explore Concepts →</a>
+            <a href="simulator.html" class="btn btn-outline btn-lg">Mine a Block</a>
+          </div>
+          <div class="hero-stats">
+            <div class="stat-item">
+              <div class="stat-value">40K+</div>
+              <div class="stat-label">TPS</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value">~$0.001</div>
+              <div class="stat-label">Avg Fee</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value">&lt;1s</div>
+              <div class="stat-label">Finality</div>
+            </div>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="network-diagram">
+            <div class="nd-ring nd-ring-3"></div>
+            <div class="nd-ring nd-ring-2"></div>
+            <div class="nd-ring nd-ring-1"></div>
+            <div class="nd-node">⚡</div>
+            <div class="nd-node">🔗</div>
+            <div class="nd-node">🛡️</div>
+            <div class="nd-node">💎</div>
+            <div class="nd-node">🌐</div>
+            <div class="nd-node">⛓️</div>
+            <div class="nd-core">ARB<br>L2</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ===== WHY L2 SECTION ===== -->
+    <section class="section animate">
+      <div class="section-badge"><span class="badge-dot"></span>The Problem</div>
+      <h2 class="section-title">Why Ethereum Needed Layer 2</h2>
+      <p class="section-sub">
+        Ethereum's mainnet is secure and decentralized — but as adoption grew, it hit a critical wall: 
+        the blockchain trilemma. Scalability suffered.
+      </p>
+      <div class="problem-grid" style="margin-top: 3rem;">
+        <ul class="problem-points">
+          <li class="problem-point animate delay-1">
+            <span class="pp-icon">🐌</span>
+            <div>
+              <div class="pp-title">Congestion & Low Throughput</div>
+              <div class="pp-text">Ethereum mainnet handles only ~15 transactions per second — a fraction of what modern apps need. During peak usage, the network grinds to a halt.</div>
+            </div>
+          </li>
+          <li class="problem-point animate delay-2">
+            <span class="pp-icon">⛽</span>
+            <div>
+              <div class="pp-title">Skyrocketing Gas Fees</div>
+              <div class="pp-text">High demand means users compete in a fee auction. A single swap on a DEX can cost $50–$200 in gas — pricing out everyday users and developers.</div>
+            </div>
+          </li>
+          <li class="problem-point animate delay-3">
+            <span class="pp-icon">⏳</span>
+            <div>
+              <div class="pp-title">Slow Transaction Times</div>
+              <div class="pp-text">With limited block space, transactions queue up. What should take seconds can take minutes or hours, making real-time applications impossible.</div>
+            </div>
+          </li>
+        </ul>
+        <div class="problem-visual">
+          <div class="eth-tower">
+            <div style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:0.74rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--danger);margin-bottom:8px;text-align:center;">Ethereum L1</div>
+            <div class="tower-block busy">TX #1 — WAITING ⏳</div>
+            <div class="tower-block busy">TX #2 — QUEUED ⏳</div>
+            <div class="tower-block busy">TX #3 — QUEUED ⏳</div>
+            <div class="tower-block busy">GAS: $45.00 ⛽</div>
+            <div class="tower-block busy">TPS: ~15 🐌</div>
+          </div>
+          <div class="arrow-right">→</div>
+          <div class="l2-tower">
+            <div style="font-family:'JetBrains Mono',ui-monospace,monospace;font-size:0.74rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--neon-mint);margin-bottom:8px;text-align:center;">Arbitrum L2</div>
+            <div class="tower-block ok">TX #1 — CONFIRMED ✅</div>
+            <div class="tower-block ok">TX #2 — CONFIRMED ✅</div>
+            <div class="tower-block ok">TX #3 — CONFIRMED ✅</div>
+            <div class="tower-block ok">GAS: ~$0.001 ✅</div>
+            <div class="tower-block ok">TPS: 40,000+ ⚡</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ===== WHAT IS ARBITRUM ===== -->
+    <section class="section">
+      <div class="section-badge"><span class="badge-dot"></span>The Solution</div>
+      <h2 class="section-title mint">What is Arbitrum?</h2>
+      <p class="section-sub">
+        Arbitrum is a Layer 2 optimistic rollup protocol that processes transactions off-chain 
+        and posts proofs to Ethereum, inheriting its full security at a fraction of the cost.
+      </p>
+      <div class="arb-explain">
+        <div class="arb-card animate delay-1">
+          <div class="arb-card-icon icon-blue">🔄</div>
+          <div class="arb-card-title">Optimistic Rollups</div>
+          <div class="arb-card-text">
+            Arbitrum batches thousands of transactions off-chain and submits compressed data 
+            to Ethereum. Transactions are assumed valid ("optimistic") unless challenged via 
+            a fraud proof — keeping costs minimal while maintaining security.
+          </div>
+        </div>
+        <div class="arb-card animate delay-2">
+          <div class="arb-card-icon icon-mint">⚡</div>
+          <div class="arb-card-title">AVM — Arbitrum Virtual Machine</div>
+          <div class="arb-card-text">
+            The Arbitrum Virtual Machine is fully EVM-compatible — any Ethereum smart contract 
+            runs on Arbitrum without modification. Developers deploy with the same tools: 
+            Solidity, Hardhat, Remix, ethers.js. Zero migration friction.
+          </div>
+        </div>
+        <div class="arb-card animate delay-3">
+          <div class="arb-card-icon icon-purple">🛡️</div>
+          <div class="arb-card-title">Ethereum-Level Security</div>
+          <div class="arb-card-text">
+            Arbitrum doesn't compromise on security. All transaction data is posted to Ethereum 
+            mainnet. Even if every Arbitrum node went offline, users can always exit their 
+            funds back to Ethereum — guaranteed by cryptographic proofs.
+          </div>
+        </div>
+        <div class="arb-card animate delay-4">
+          <div class="arb-card-icon icon-warning">🌐</div>
+          <div class="arb-card-title">The Arbitrum Ecosystem</div>
+          <div class="arb-card-text">
+            With $10B+ in TVL, Arbitrum hosts the most DeFi protocols of any L2: 
+            GMX, Uniswap, Aave, Camelot, and hundreds more. The ARB token governs 
+            the network through a fully decentralized DAO.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ===== REAL WORLD BENEFIT ===== -->
+    <section class="section">
+      <div class="section-badge"><span class="badge-dot"></span>Real World Impact</div>
+      <h2 class="section-title purple">Arbitrum vs. Ethereum Mainnet</h2>
+      <p class="section-sub">
+        One real-world example: a DeFi trader swapping $500 of ETH for USDC. 
+        Here's the difference that matters.
+      </p>
+      <div class="benefit-showcase animate">
+        <div class="benefit-top">
+          <div>
+            <div class="chip chip-blue" style="margin-bottom:1rem;">💡 USE CASE: Token Swap on a DEX</div>
+            <h3 style="font-family:'Orbitron',system-ui,sans-serif;font-size:1.2rem;font-weight:700;color:var(--text-primary);margin-bottom:0.5rem;">$500 ETH → USDC Swap</h3>
+            <p style="color:var(--text-secondary);font-size:0.98rem;font-weight:500;max-width:420px;line-height:1.75;">
+              Swapping tokens is the most common DeFi action. The cost and speed difference 
+              between L1 and Arbitrum L2 is staggering.
+            </p>
+          </div>
+          <div style="display:flex;gap:1rem;">
+            <div class="chip chip-danger">⚠ Ethereum L1</div>
+            <div class="chip chip-mint">✅ Arbitrum L2</div>
+          </div>
+        </div>
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>Ethereum Mainnet</th>
+              <th>Arbitrum One</th>
+              <th>Improvement</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Gas Fee</td>
+              <td class="val-red">$25 – $80</td>
+              <td class="val-green">~$0.10 – $0.50</td>
+              <td class="val-green">~99% cheaper</td>
+            </tr>
+            <tr>
+              <td>Confirmation Time</td>
+              <td class="val-red">15 sec – 5 min</td>
+              <td class="val-green">&lt; 2 seconds</td>
+              <td class="val-green">~10× faster</td>
+            </tr>
+            <tr>
+              <td>Throughput</td>
+              <td class="val-red">~15 TPS</td>
+              <td class="val-green">~40,000 TPS</td>
+              <td class="val-green">2,600× more</td>
+            </tr>
+            <tr>
+              <td>Security Model</td>
+              <td class="val-green">Native Ethereum</td>
+              <td class="val-green">Ethereum-backed</td>
+              <td class="val-green">Equivalent</td>
+            </tr>
+            <tr>
+              <td>EVM Compatibility</td>
+              <td class="val-green">100%</td>
+              <td class="val-green">100%</td>
+              <td class="val-green">No trade-off</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ===== FEATURES ===== -->
+    <section class="section">
+      <div class="section-badge"><span class="badge-dot"></span>Why ArbChain</div>
+      <h2 class="section-title">Explore the Full Picture</h2>
+      <p class="section-sub">Three interactive modules to understand blockchain — from theory to simulation.</p>
+      <div class="features-grid">
+        <a href="concepts.html" class="feature-card animate delay-1" style="text-decoration:none;color:inherit;">
+          <span class="feature-icon">📊</span>
+          <div class="feature-title">Web3 Concepts</div>
+          <div class="feature-text">
+            Visual side-by-side comparisons: Web2 vs Web3, Ethereum vs Bitcoin, 
+            Public vs Private Keys, and Blockchain vs Traditional Databases. Understand the fundamentals at a glance.
+          </div>
+          <div style="margin-top:1.2rem;"><span class="chip chip-blue">Explore →</span></div>
+        </a>
+        <a href="prices.html" class="feature-card animate delay-2" style="text-decoration:none;color:inherit;">
+          <span class="feature-icon">📈</span>
+          <div class="feature-title">Live Crypto Prices</div>
+          <div class="feature-text">
+            Real-time dashboard fetching ETH, BTC, SOL, MATIC, and ARB prices from CoinGecko. 
+            Live 24h price changes with directional arrows. Refresh on demand.
+          </div>
+          <div style="margin-top:1.2rem;"><span class="chip chip-mint">View Dashboard →</span></div>
+        </a>
+        <a href="simulator.html" class="feature-card animate delay-3" style="text-decoration:none;color:inherit;">
+          <span class="feature-icon">⛏️</span>
+          <div class="feature-title">Block Simulator</div>
+          <div class="feature-text">
+            Mine real blocks using SHA-256 proof-of-work. Tamper with data and watch the 
+            chain break instantly — experiencing immutability firsthand. Pure JavaScript, no libraries.
+          </div>
+          <div style="margin-top:1.2rem;"><span class="chip chip-purple">Start Mining →</span></div>
+        </a>
+      </div>
+    </section>
+
+    <!-- ===== FOOTER ===== -->
+    <footer>
+      <div class="footer-inner">
+        <div class="footer-brand">⬡ ARBCHAIN</div>
+        <div class="footer-links">
+          <a href="index.html">Home</a>
+          <a href="concepts.html">Concepts</a>
+          <a href="prices.html">Live Prices</a>
+          <a href="simulator.html">Simulator</a>
+          <a href="https://github.com/" target="_blank">GitHub ↗</a>
+        </div>
+        <div class="footer-meta">
+          Built by Rudra · Arbitrum Builder Pods · LamprosDAO
+        </div>
+      </div>
+    </footer>
+
+  </div><!-- /page-wrapper -->
+</body>
+</html>
