@@ -1,110 +1,150 @@
-# ArbChain — Arbitrum Layer 2 Explorer
+# ArbChain - Arbitrum Layer 2 Explorer
 
-> A 4-page Web3 educational website built for the **Arbitrum Builder Pods** program by LamprosDAO.
+Modern 4-page Web3 educational website built for the Arbitrum Builder Pods program.
 
-A cohesive, interactive website explaining Arbitrum and core Web3 concepts through live data, visual comparisons, and hands-on blockchain simulation.
+ArbChain teaches core blockchain ideas with interactive UI, live crypto market data, and a hands-on proof-of-work simulator.
 
----
+## Live Project Overview
 
-## Pages
+- `Home`: Why Layer 2 is needed + how Arbitrum helps
+- `Concepts`: Visual comparisons of important Web3 fundamentals
+- `Live Prices`: Real-time prices for major cryptocurrencies
+- `Block Simulator`: Mine blocks and see blockchain immutability in action
 
-| Page | File | Description |
-|------|------|-------------|
-| **Home / Landing** | `index.html` | Arbitrum/Layer 2 themed landing page with hero, L2 problem explanation, what Arbitrum is, real-world benefit comparison table, and feature cards |
-| **Concepts** | `concepts.html` | Visual side-by-side comparison cards for: Web2 vs Web3, Ethereum vs Bitcoin, Public Key vs Private Key, Blockchain vs Traditional Database |
-| **Live Prices** | `prices.html` | Real-time crypto dashboard fetching ETH, BTC, SOL, MATIC, ARB from CoinGecko API with 24h change indicators, auto-refresh, and error fallback |
-| **Block Simulator** | `simulator.html` | Interactive 2-block mining simulator using real SHA-256 (Web Crypto API). Demonstrates proof-of-work, nonces, and chain immutability — tampering Block 1 invalidates Block 2 |
+## Visual Site Map
 
----
+```mermaid
+flowchart LR
+    A[index.html<br/>Home] --> B[concepts.html<br/>Web3 Concepts]
+    A --> C[prices.html<br/>Live Prices]
+    A --> D[simulator.html<br/>Block Simulator]
+    B --> A
+    C --> A
+    D --> A
+```
+
+## Feature Highlights
+
+### Core Experience
+- Responsive multi-page navigation
+- Consistent cyberpunk UI theme across all screens
+- Smooth animations and modern gradient styling
+- Mobile-friendly layout on all pages
+
+### Educational Content
+- Web2 vs Web3 comparison
+- Ethereum vs Bitcoin comparison
+- Public key vs Private key explanation
+- Blockchain vs Traditional database overview
+
+### Live Data Dashboard
+- CoinGecko API integration (no API key required)
+- Live prices for `ETH`, `BTC`, `SOL`, `MATIC`, `ARB`
+- 24h change indicators (up/down)
+- Manual refresh and periodic auto-refresh
+- Graceful fallback data when API fails or is rate-limited
+
+### Blockchain Simulation
+- Real SHA-256 hashing via Web Crypto API
+- Nonce-based mining demonstration
+- Two-block chain validity logic
+- Tamper Block 1 -> Block 2 becomes invalid
+- Mining logs and time/nonce feedback
+
+## Website Pages
+
+| Page | File | What user sees |
+|---|---|---|
+| Home | `index.html` | Hero section, Layer 2 problem, Arbitrum explanation, benefits |
+| Concepts | `concepts.html` | Side-by-side educational concept cards |
+| Live Prices | `prices.html` | Real-time crypto dashboard with API data |
+| Block Simulator | `simulator.html` | Interactive proof-of-work mini blockchain |
 
 ## Tech Stack
 
-- **HTML5** — semantic structure, no frameworks
-- **CSS3** — custom properties, grid, flexbox, animations, glassmorphism
-- **Vanilla JavaScript** — fetch API, Web Crypto API (SHA-256), DOM manipulation
-- **Google Fonts** — Orbitron, Rajdhani, Share Tech Mono
-- **CoinGecko API** — free, no API key required
-
----
-
-## Running Locally
-
-### Option 1 — Open directly (simplest)
-```bash
-# Clone the repo
-git clone https://github.com/YOUR_USERNAME/arbchain.git
-cd arbchain
-
-# Open index.html in your browser
-open index.html        # macOS
-start index.html       # Windows
-xdg-open index.html    # Linux
-```
-
-> **Note:** The Live Prices page fetches from CoinGecko. For best results, use a local server (below) to avoid any CORS issues.
-
-### Option 2 — Local server (recommended for prices page)
-```bash
-# Using Python (built-in)
-python3 -m http.server 8080
-# Then open: http://localhost:8080
-
-# Using Node.js (npx)
-npx serve .
-# Then open the URL shown
-
-# Using VS Code
-# Install "Live Server" extension → right-click index.html → Open with Live Server
-```
-
----
+- HTML5
+- CSS3 (Grid, Flexbox, custom properties, animations)
+- Vanilla JavaScript
+- Web Crypto API (`SHA-256`)
+- CoinGecko Public API
+- Google Fonts (`Orbitron`, `Rajdhani`, `Share Tech Mono`)
 
 ## Project Structure
 
+```text
+web3-site/
+|- index.html
+|- concepts.html
+|- prices.html
+|- simulator.html
+|- style.css
+`- README.md
 ```
-arbchain/
-├── index.html        # Page 1: Home / Landing (Arbitrum theme)
-├── concepts.html     # Page 2: Web3 concept comparison cards
-├── prices.html       # Page 3: Live crypto price dashboard
-├── simulator.html    # Page 4: Block mining simulator
-├── style.css         # Shared styles for all pages
-└── README.md
+
+## Getting Started
+
+### 1) Clone repository
+
+```bash
+git clone https://github.com/RudraMonpara/web3-site.git
+cd web3-site
 ```
 
----
+### 2) Run locally
 
-## Features Implemented
+Open directly:
 
-- ✅ Responsive navigation with active page highlighting
-- ✅ Consistent dark cyberpunk design (Orbitron + Rajdhani + Share Tech Mono)
-- ✅ Arbitrum theme: Why L2, What is Arbitrum, Real-world benefit table
-- ✅ 4 comparison cards with side-by-side layout (concepts page)
-- ✅ Live CoinGecko API fetch (ETH, BTC, SOL, MATIC, ARB)
-- ✅ Green ▲ / Red ▼ 24h price change indicators
-- ✅ Manual refresh + auto-refresh (60s) + demo fallback on API error
-- ✅ SHA-256 proof-of-work mining (Web Crypto API — no libraries)
-- ✅ 2-block chain with immutability demonstration
-- ✅ Tamper Block 1 → Block 2 auto-invalidates
-- ✅ Mining log, nonce counter, time tracking
-- ✅ Mobile responsive (all pages)
-- ✅ CSS animations: glow, float, fade-in, shimmer, shake
+```bash
+start index.html
+```
 
----
+Or run with a local server (recommended):
 
-## Known Issues / Future Improvements
+```bash
+python -m http.server 8080
+```
 
-- CoinGecko free API has rate limits (~10 req/min); fallback demo data shown when rate-limited
-- Block simulator difficulty is set to `00` prefix for demonstration speed; real Bitcoin uses 19+ leading zeros
-- Could add: more coins with search bar, historical price charts, longer blockchain with 5+ blocks, difficulty adjustment slider
+Then visit:
 
----
+```text
+http://localhost:8080
+```
 
 ## Screenshots
 
-> *(Add screenshots of each page here — one per page, four total)*
+<p align="center">
+  <img src="assets/screenshots/home.png" alt="Home Page" width="49%" />
+  <img src="assets/screenshots/concepts.png" alt="Concepts Page" width="49%" />
+</p>
+<p align="center">
+  <img src="assets/screenshots/prices.png" alt="Live Prices Page" width="49%" />
+  <img src="assets/screenshots/simulator.png" alt="Block Simulator Page" width="49%" />
+</p>
 
----
+Optional extra (Home section):
 
-**Built by:** Rudra  
-**Program:** Arbitrum Builder Pods — LamprosDAO  
-**Assignment:** Build a 4-page Web3 website (Arbitrum / Layer 2 theme)
+`assets/screenshots/home-section.png`
+
+## Why This Project Stands Out
+
+- Combines theory + interactive practice in one website
+- Uses live external data instead of static demo values only
+- Demonstrates blockchain immutability visually, not just textually
+- Clean architecture with zero framework dependency
+
+## Known Limitations
+
+- CoinGecko free tier has rate limits
+- Mining difficulty is intentionally low for quick demos
+
+## Future Improvements
+
+- Add chart history for each coin
+- Add search/filter in price dashboard
+- Expand simulator to 5+ block chain
+- Add adjustable mining difficulty slider
+
+## Author
+
+**Rudra**  
+Arbitrum Builder Pods - LamprosDAO
